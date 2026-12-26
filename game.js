@@ -4,7 +4,7 @@
   const B=window.Bay,{state:S,areas,species,gear,fleet}=B,notes=window.HOLIDAY_NOTES;
   const A=window.HOLIDAY_ART, images={}, $=x=>document.getElementById(x);
   const game=$('game'),panel=$('panel'),sheet=$('sheet'),canvas=$('ocean');
-  const num=x=>Number(x).toLocaleString('en-US'),art=(name,cls='',alt='')=>`<img class="${cls}" src="${A[name]}" alt="${alt}" draggable="false">`;
+  const num=x=>Number(x).toLocaleString('en-US'),art=(name,cls='',alt='')=>`<img class="${cls}" data-art="${name}" src="${A[name]}" alt="${alt}" draggable="false">`;
   const icon=name=>`<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const coin=n=>`<span class="cash">${art('coin')}${num(n)}</span>`;
   const progress=(now,goal)=>`<span class="meter" aria-hidden="true"><i style="width:${Math.min(100,now/goal*100)}%"></i></span>`;
@@ -177,6 +177,7 @@
     cancelControls();mode=view;back=backTo;$('toast').hidden=true;
     panel.className=(wide?'wide ':'')+'view-'+view;
     sheet.innerHTML=`<header class="sheetHead">${backTo?action('back',icon('next'),'smallRound back','','aria-label="返回"'):''}<h2 id="panelTitle" tabindex="-1">${mark?art(mark):''}${title}</h2>${action('close',icon('close'),'smallRound close','','aria-label="关闭"')}</header><section class="content">${body}</section>${footer?`<footer class="sheetFoot">${footer}</footer>`:''}`;
+    HolidayArt.panel(sheet);
     if(!panel.open)panel.showModal();
     const match=retain?[...sheet.querySelectorAll('button')].find(b=>b.dataset.action===el.dataset.action&&b.dataset.id===el.dataset.id&&!b.disabled):null;
     (match||$('panelTitle')).focus({preventScroll:true});
@@ -651,10 +652,7 @@
   }
   async function init(){
     if(!A||!notes||notes.length!==species.length||window.HOLIDAY_CLUES?.length!==species.length)throw new Error('插画或图鉴文件不完整');
-    document.querySelectorAll('[data-art]').forEach(el=>{el.src=A[el.dataset.art]});
-    await Promise.all(Object.entries(A).map(([key,url])=>new Promise((resolve,reject)=>{
-      const im=images[key]=new Image();im.onload=resolve;im.onerror=()=>reject(new Error('插画未读入 '+key));im.src=url;
-    })));
+    await HolidayArt.prepare(images);
     sea=new Ocean(images,notify);refresh();setScene('idle');sea.render();
     if(!$('seaArt').complete)await new Promise((resolve,reject)=>{$('seaArt').onload=resolve;$('seaArt').onerror=reject});
     if(!$('seaArt').naturalWidth)throw Error('未找到海景文件');
@@ -663,6 +661,7 @@
     document.fonts?.ready.then(()=>{sea.resize();sea.render()});
     if(!B.save())storageNotice();
     requestAnimationFrame(frame);
+    HolidayArt.start(sea);
   }
   init().catch(err=>{console.error(err);$('startUp').innerHTML='<span>没能加载海湾，请检查游戏文件是否完整。</span><button class="gold" onclick="location.reload()">重新加载</button>'});
 })();

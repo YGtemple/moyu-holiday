@@ -43,7 +43,8 @@
       const {tall,w,h,zone}=this,sea=areas[zone];
       const name=sea.bg+(tall?'-tall':'');
       if(name!==this.bg){
-        this.bg=name;this.background.src=window.HOLIDAY_BACKGROUNDS?.[name]||'assets/'+name+'.webp';
+        this.bg=name;this.background.src=window.HOLIDAY_BACKGROUNDS[name];
+        HolidayArt.current();
         document.getElementById('game').dataset.sea=zone;
       }
       this.line=sea.line[tall?1:0]*h;

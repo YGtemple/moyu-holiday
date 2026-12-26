@@ -3,9 +3,9 @@
   'use strict';
   const TAU=2*Math.PI;
   window.makePostcard=async function(images,id,run=null){
-    if(document.fonts)await document.fonts.ready;
     const poster=id==='all',score=id==='score',scale=poster?1.5:1;
     const {species,areas,today}=Bay,f=species[poster?0:score?run.zone*9:id],area=areas[f.area];
+    await HolidayArt.print(id,f.area);
     const stamp=(score?run.date:today()).replaceAll('-','.');
     const canvas=document.createElement('canvas');canvas.width=1080*scale;canvas.height=1350*scale;
     const c=canvas.getContext('2d'),ink='#103d62',dim='#426f86',paper='#fff9e9';
